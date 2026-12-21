@@ -6,7 +6,7 @@ Exploratory internal study on MSD Task01 BrainTumour. Results from final01.
 
 ## Objective and data
 
-We compare automatic and reference masks for spatial, volume and radiomic measurements. The study uses 484 labelled scans from the public Task01 training release. The internal split contains 339 training, 73 validation and 72 test scans. Scan IDs serve as patient proxies. The official unlabelled challenge test set was not used.
+I compare automatic and reference masks for spatial, volume and radiomic measurements. The study uses 484 labelled scans from the public Task01 training release. The internal split contains 339 training, 73 validation and 72 test scans. Scan IDs serve as patient proxies. The official unlabelled challenge test set was not used.
 
 ## Methods and protocol freeze
 
