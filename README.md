@@ -30,9 +30,7 @@ reference and prediction maps, and approximate atlas overlays for the test
 and validation groups. It uses study aggregates and contains no individual
 scans or model weights.
 
-<!-- viewer-link:start -->
-[Publish the interactive viewer with Cloudflare Pages](docs/HOSTING.md)
-<!-- viewer-link:end -->
+[ Launch NeuroVision 3D MRI Viewer](https://neurovision-mri.pages.dev/)
 
 ## MRI and 3D review
 
