@@ -1,0 +1,10 @@
+.study-attribution {
+  width:min(1520px,96%);
+  margin:20px auto;
+  padding:15px 4px;
+  border-top:1px solid var(--line);
+  color:#a7bacd;
+  font:13px/1.6 "Segoe UI",sans-serif;
+}
+.study-attribution p {padding:3px 0}
+.study-attribution a {color:var(--accent)}

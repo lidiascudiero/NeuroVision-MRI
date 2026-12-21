@@ -1,0 +1,10 @@
+{
+  "anatomy": "SRI24 SPGR and LPBA40, sampled at 2 mm",
+  "atlas_source": "https://github.com/muschellij2/sri24/tree/1910b84536976ba5c72498ac19a6ebca40d8d943/inst/extdata",
+  "atlas_license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "dataset_source": "https://registry.opendata.aws/msd/",
+  "dataset_license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "checkpoint_sha256": "d671416d130e49ff399be2c2f86af58bd7233c1e44b61f8ef08d447ce14853dd",
+  "method": "Resample native images and masks to the candidate SRI24 rigid space. Average per-scan z-scored intensities where at least half the group has T1 support. Threshold reference and prediction counts at 10% of each group. Error layers compare thresholded group maps. Display intensities are clipped to [-2.5, 2.5] and mapped to 8-bit. Metrics are original scan-level means.",
+  "limitations": "Post-hoc visualisation only. Candidate registrations are unapproved. These maps do not establish anatomical localisation or clinical performance."
+}

@@ -1,0 +1,10 @@
+extends: full.yaml
+synthetic: true
+model: {channels: [4, 8, 16], strides: [2, 2], num_res_units: 1}
+patch: [16, 16, 16]
+margin: 2
+epochs: 2
+validate_every: 1
+overfit_steps: 16
+workers: 0
+optimizer: {lr: 0.005, weight_decay: 0.00001}

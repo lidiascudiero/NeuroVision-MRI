@@ -1,0 +1,227 @@
+{
+  "banner": "RESEARCH GROUP MAPS \u00b7 Real study aggregates in SRI24 space. Candidate registrations have no independent landmark approval. No individual scans are included.",
+  "run": "Study aggregates",
+  "split": "Exploratory",
+  "cases": [
+    {
+      "id": "Test_group",
+      "label": "Internal test \u00b7 72 scans",
+      "assets": [
+        "FLAIR.nii.gz",
+        "T1.nii.gz",
+        "T1gd.nii.gz",
+        "T2.nii.gz",
+        "atlas.nii.gz",
+        "WT_Reference.nii.gz",
+        "WT_Reference.ply",
+        "WT_Prediction.nii.gz",
+        "WT_Prediction.ply",
+        "WT_TP.nii.gz",
+        "WT_TP.ply",
+        "WT_FP.nii.gz",
+        "WT_FP.ply",
+        "WT_FN.nii.gz",
+        "WT_FN.ply",
+        "TC_Reference.nii.gz",
+        "TC_Reference.ply",
+        "TC_Prediction.nii.gz",
+        "TC_Prediction.ply",
+        "TC_TP.nii.gz",
+        "TC_TP.ply",
+        "TC_FP.nii.gz",
+        "TC_FP.ply",
+        "TC_FN.nii.gz",
+        "TC_FN.ply",
+        "ET_Reference.nii.gz",
+        "ET_Reference.ply",
+        "ET_Prediction.nii.gz",
+        "ET_Prediction.ply",
+        "ET_TP.nii.gz",
+        "ET_TP.ply",
+        "ET_FP.nii.gz",
+        "ET_FP.ply",
+        "ET_FN.nii.gz",
+        "ET_FN.ply"
+      ],
+      "center": [
+        -110.90675134383497,
+        114.82244775128157,
+        78.83050038395285
+      ],
+      "affine": [
+        [
+          -2.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "metrics": {
+        "WT": {
+          "dice": "0.8849315355101489",
+          "n_dice": "72",
+          "hd95_mm": "10.995938640242422",
+          "n_hd95_mm": "72",
+          "ref_ml": "99.89412499999999",
+          "n_ref_ml": "72",
+          "pred_ml": "103.80377777777777",
+          "n_pred_ml": "72"
+        },
+        "TC": {
+          "dice": "0.7782167432348817",
+          "n_dice": "72",
+          "hd95_mm": "11.048310927547512",
+          "n_hd95_mm": "72",
+          "ref_ml": "34.84234722222223",
+          "n_ref_ml": "72",
+          "pred_ml": "35.52730555555556",
+          "n_pred_ml": "72"
+        },
+        "ET": {
+          "dice": "0.7237146185829028",
+          "n_dice": "72",
+          "hd95_mm": "7.405808989347696",
+          "n_hd95_mm": "69",
+          "ref_ml": "18.188000000000002",
+          "n_ref_ml": "72",
+          "pred_ml": "17.71541666666667",
+          "n_pred_ml": "72"
+        }
+      },
+      "prediction": true,
+      "aggregate": {
+        "n": 72,
+        "min_count": 8,
+        "min_support": 36
+      }
+    },
+    {
+      "id": "Validation_group",
+      "label": "Validation \u00b7 73 scans",
+      "assets": [
+        "FLAIR.nii.gz",
+        "T1.nii.gz",
+        "T1gd.nii.gz",
+        "T2.nii.gz",
+        "atlas.nii.gz",
+        "WT_Reference.nii.gz",
+        "WT_Reference.ply",
+        "WT_Prediction.nii.gz",
+        "WT_Prediction.ply",
+        "WT_TP.nii.gz",
+        "WT_TP.ply",
+        "WT_FP.nii.gz",
+        "WT_FP.ply",
+        "WT_FN.nii.gz",
+        "WT_FN.ply",
+        "TC_Reference.nii.gz",
+        "TC_Reference.ply",
+        "TC_Prediction.nii.gz",
+        "TC_Prediction.ply",
+        "TC_TP.nii.gz",
+        "TC_TP.ply",
+        "TC_FP.nii.gz",
+        "TC_FP.ply",
+        "TC_FN.nii.gz",
+        "TC_FN.ply",
+        "ET_Reference.nii.gz",
+        "ET_Reference.ply",
+        "ET_Prediction.nii.gz",
+        "ET_Prediction.ply",
+        "ET_TP.nii.gz",
+        "ET_TP.ply",
+        "ET_FP.nii.gz",
+        "ET_FP.ply",
+        "ET_FN.nii.gz",
+        "ET_FN.ply"
+      ],
+      "center": [
+        -124.0514113104883,
+        113.08895957110565,
+        81.21398707715697
+      ],
+      "affine": [
+        [
+          -2.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "metrics": {
+        "WT": {
+          "dice": "0.9067404264640042",
+          "n_dice": "73",
+          "hd95_mm": "9.025207013635121",
+          "n_hd95_mm": "73",
+          "ref_ml": "103.04752054794521",
+          "n_ref_ml": "73",
+          "pred_ml": "104.95057534246577",
+          "n_pred_ml": "73"
+        },
+        "TC": {
+          "dice": "0.8217022051589468",
+          "n_dice": "73",
+          "hd95_mm": "6.488413441931137",
+          "n_hd95_mm": "73",
+          "ref_ml": "38.42498630136987",
+          "n_ref_ml": "73",
+          "pred_ml": "37.93676712328767",
+          "n_pred_ml": "73"
+        },
+        "ET": {
+          "dice": "0.7659400242389275",
+          "n_dice": "73",
+          "hd95_mm": "3.7848979103945273",
+          "n_hd95_mm": "68",
+          "ref_ml": "22.772246575342464",
+          "n_ref_ml": "73",
+          "pred_ml": "21.400753424657537",
+          "n_pred_ml": "73"
+        }
+      },
+      "prediction": true,
+      "aggregate": {
+        "n": 73,
+        "min_count": 8,
+        "min_support": 37
+      }
+    }
+  ]
+}

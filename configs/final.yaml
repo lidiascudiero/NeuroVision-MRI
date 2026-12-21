@@ -1,0 +1,3 @@
+extends: full.yaml
+# Count scheduled validation rounds, not epochs or Kaggle sessions.
+patience_validations: 6

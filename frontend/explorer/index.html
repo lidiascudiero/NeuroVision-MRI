@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Interactive MRI and 3D research visualisation of NeuroVision study aggregates."/>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg"/>
+    <title>NeuroVision · MRI explorer</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <footer class="study-attribution">
+      <strong>Data and attribution</strong>
+      <p>
+        Study-derived group averages and thresholded masks from
+        <a href="https://registry.opendata.aws/msd/">MSD Task01</a>
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+        SRI24/LPBA40 atlas sampled at 2 mm
+        (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).
+        The images were resampled to candidate SRI24 space and normalised per scan.
+      </p>
+      <p>
+        <a href="https://doi.org/10.1038/s41467-022-30695-9">Antonelli et al.</a> ·
+        <a href="https://doi.org/10.1002/hbm.20906">Rohlfing et al.</a> ·
+        <a href="https://doi.org/10.1016/j.neuroimage.2007.09.031">Shattuck et al.</a> ·
+        <a href="https://www.nitrc.org/forum/forum.php?forum_id=2284">Atlas licence notice</a>
+      </p>
+    </footer>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

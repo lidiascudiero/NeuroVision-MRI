@@ -1,0 +1,11 @@
+pairs: {WT: FLAIR, ET: T1gd}
+settings:
+  binWidth: 0.25
+  normalize: false
+  force2D: false
+  resampledPixelSpacing: null
+  additionalInfo: false
+features:
+  shape: [MeshVolume, SurfaceArea, Sphericity]
+  firstorder: [Mean, Median, Variance, Entropy]
+  glcm: [Contrast, JointEntropy]

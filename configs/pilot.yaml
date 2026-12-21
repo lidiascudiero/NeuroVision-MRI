@@ -1,0 +1,5 @@
+extends: full.yaml
+patch: [96, 96, 96]
+epochs: 5
+validate_every: 1
+crops_per_case: 1
