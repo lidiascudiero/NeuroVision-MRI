@@ -80,6 +80,18 @@ restoration, evaluation and local analysis. The viewer runs on the computer
 using the local dataset and saved predictions. The hosted explorer uses
 separate, precomputed group maps.
 
+
+## Tech Stack
+
+- **Deep learning:** PyTorch, MONAI, 3D CNNs
+- **Medical imaging:** NiBabel, SimpleITK, SRI24, LPBA40
+- **Radiomics:** PyRadiomics
+- **Scientific computing:** NumPy, SciPy, pandas, Matplotlib
+- **Frontend:** React, TypeScript, Vite, NiiVue, Three.js
+- **Deployment:** Cloudflare Pages, GitHub Actions
+- **Training:** Kaggle GPU, Jupyter Notebooks
+- **Testing:** pytest, Ruff
+
 ## Data and attribution
 
 MSD Task01 is part of the Medical Segmentation Decathlon. The
