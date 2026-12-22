@@ -78,7 +78,7 @@ registrations remain unapproved until independently reviewed.
 
 ## Local 3D viewer
 
-After restoring the dataset and evaluation results, double-click `APRI_VIEWER_REALE.cmd`.
+After restoring the dataset and evaluation results, Double-click `OPEN_LOCAL_VIEWER.cmd` 
 
 Alternatively, run from the repository root in PowerShell.
 
