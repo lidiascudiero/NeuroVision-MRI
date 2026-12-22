@@ -1,142 +1,547 @@
-# NeuroVision · Scientific report
+# NeuroVision · Scientific Report
 
-Exploratory internal study on MSD Task01 BrainTumour. Results from final01.
+## Executive Summary
 
-> The 72-scan original split contains highly similar images across partitions. Results are exploratory. Patient independence and clinical utility remain unverified.
+NeuroVision investigates 3D brain tumour segmentation using a residual U-Net trained on multimodal MRI from the Medical Segmentation Decathlon (MSD Task01).
 
-## Objective and data
+On an internal test set of 72 scans, the model achieved a **mean Whole Tumour Dice of 88.5%** and a **mean absolute volume error of 9.42 mL**.
 
-We compare automatic and reference masks for spatial, volume and radiomic measurements. The study uses 484 labelled scans from the public Task01 training release. The internal split contains 339 training, 73 validation and 72 test scans. Scan IDs serve as patient proxies. The official unlabelled challenge test set was not used.
+The model also segmented the Tumour Core and Enhancing Tumour, achieving mean Dice scores of 77.8% and 72.4%, respectively.
 
-## Methods and protocol freeze
+Sensitivity analysis excluding detected near-duplicates retained a Whole Tumour Dice of **87.0% across 44 scans**. This modest reduction suggests that Whole Tumour overlap remained relatively stable under the examined exclusion criteria.
 
-A residual MONAI 3D U-Net trained from scratch for 100 epochs on a Kaggle Tesla T4. Epoch 90 was selected using validation. FLAIR, T1, T1gd and T2 were normalised per scan. Local CPU FP32 inference used 128³ patches, 50% overlap, Gaussian blending and a threshold above 0.5. WT, TC and ET are independent output channels. The protocol and checkpoint were frozen before the single 72-scan inference.
+The project also evaluated radiomic agreement, boundary accuracy and exploratory neuroanatomical mapping.
 
-WT covers labels 1–3, TC labels 2–3 and ET label 3. Primary endpoints are WT Dice and absolute WT volume error in mL. Confidence intervals use 1,000 bootstrap resamples of scan IDs. Dice is missing when both masks are empty. HD95 requires two nonempty masks.
+These results describe an internal, scan-level experiment. Verified patient identifiers were unavailable, and independent clinical generalisation remains unestablished.
 
-## Results on 72 scans
+---
 
-| Region | Dice mean [95% CI] | Absolute error, mL [95% CI] | HD95, mm (n) | Precision | Recall |
-| --- | --- | --- | --- | --- | --- |
-| WT | 88.5 [86.7–90.1]% | 9.42 [7.33–11.80] | 11.00 (72) | 87.1% | 91.3% |
-| TC | 77.8 [73.4–81.9]% | 6.04 [4.54–7.95] | 11.05 (72) | 79.1% | 81.1% |
-| ET | 72.4 [65.5–78.5]% | 2.86 [1.79–4.18] | 7.41 (69) | 74.7% | 77.8% |
+## 1. Objective and Dataset
 
-Mean WT Dice was 88.5%, with mean absolute error 9.42 mL. Validation WT Dice was 90.7% and mean absolute error 7.34 mL. These are descriptive differences. Mean signed WT bias was 3.91 mL.
+The objective was to develop and evaluate an automated pipeline for three-dimensional tumour segmentation on multimodal brain MRI.
 
-Mean Dice decreases from WT to TC and ET. WT mean HD95 is 11.00 mm and the median is 5.00 mm. Boundary distance and volume error describe different aspects of segmentation. Percentage errors can be strongly affected by small reference volumes.
+The study examined how closely model predictions reproduced reference annotations in terms of
 
-## Metric distributions
+- Spatial overlap
+- Boundary distance
+- Tumour volume
+- Radiomic characteristics
+- Approximate anatomical location
 
-| Region | Metric | Valid N | Mean [95% CI] | Median | IQR |
-| --- | --- | --- | --- | --- | --- |
-| WT | dice | 72/72 | 0.885 [0.867–0.901] | 0.909 | 0.071 |
-| WT | abs_error_ml | 72/72 | 9.416 [7.333–11.796] | 5.615 | 9.985 |
-| WT | hd95_mm | 72/72 | 10.996 [7.139–15.642] | 5.000 | 6.327 |
-| WT | precision | 72/72 | 0.871 [0.844–0.896] | 0.904 | 0.112 |
-| WT | recall | 72/72 | 0.913 [0.896–0.929] | 0.938 | 0.081 |
-| WT | delta_ml | 72/72 | 3.910 [0.727–7.205] | 1.775 | 12.095 |
-| WT | error_pct | 72/72 | 7.621 [2.716–13.189] | 1.904 | 14.202 |
-| TC | dice | 72/72 | 0.778 [0.734–0.819] | 0.847 | 0.192 |
-| TC | abs_error_ml | 72/72 | 6.037 [4.542–7.949] | 3.805 | 6.135 |
-| TC | hd95_mm | 72/72 | 11.048 [7.522–15.701] | 7.071 | 7.703 |
-| TC | precision | 72/72 | 0.791 [0.740–0.836] | 0.866 | 0.203 |
-| TC | recall | 72/72 | 0.811 [0.770–0.851] | 0.857 | 0.208 |
-| TC | delta_ml | 72/72 | 0.685 [-1.511–2.995] | -0.213 | 7.240 |
-| TC | error_pct | 72/72 | 33.920 [-0.612–96.256] | -0.955 | 25.816 |
-| ET | dice | 72/72 | 0.724 [0.655–0.785] | 0.826 | 0.181 |
-| ET | abs_error_ml | 72/72 | 2.858 [1.793–4.179] | 0.968 | 2.493 |
-| ET | hd95_mm | 69/72 | 7.406 [5.302–9.714] | 3.464 | 5.874 |
-| ET | precision | 72/72 | 0.747 [0.675–0.806] | 0.855 | 0.200 |
-| ET | recall | 69/72 | 0.778 [0.724–0.831] | 0.868 | 0.185 |
-| ET | delta_ml | 72/72 | -0.473 [-1.743–0.796] | 0.044 | 1.938 |
-| ET | error_pct | 69/72 | 43.359 [-4.775–134.148] | 0.255 | 26.710 |
+### Dataset
 
-Dice, precision and recall are ratios between 0 and 1. HD95 is measured in mm. Volume errors and signed differences are in mL. error_pct is the percentage difference from positive reference volume. Intervals describe scan IDs and are affected by image dependence.
+The study used 484 labelled scans from the public MSD Task01 BrainTumour training release.
 
-## Small regions and nesting
+| Partition | Scans |
+|---|---:|
+| Training | 339 |
+| Validation | 73 |
+| Internal test | 72 |
+| **Total** | **484** |
 
-| ET reference | N | Both present | Missed | False positives | N Dice | Mean Dice |
-| --- | --- | --- | --- | --- | --- | --- |
-| absent | 3 | 0 | 0 | 3 | 3 | 0.0% |
-| under_1 | 9 | 9 | 0 | 0 | 9 | 29.4% |
-| at_least_1 | 60 | 60 | 0 | 0 | 60 | 82.4% |
+Scan identifiers were used as patient proxies. Verified patient identities were unavailable, so patient-level independence could not be established.
 
-All three scans with absent reference ET had predicted ET. The under-1-mL group is small and has low mean Dice. ET HD95 is available for 69 scans. Independent channels have TC voxels outside WT in 63 scans and ET outside TC in 2 scans. No hierarchy correction was applied.
+The official unlabelled MSD challenge test set was not used.
 
-## Image overlap and sensitivity analysis
+### MRI sequences
 
-Before inference, highly similar images were found across partitions. Candidate pairs were screened on a fixed grid and compared across all voxels of four sequences. A centred cosine of at least 0.995 in three sequences flags near duplicates. There are 24 training–test and four validation–test pairs in this class. A and B were fixed before inference. B also links pairs with one sequence at least 0.995 or two at least 0.90. C adds a post-freeze FLAIR support screen. Groups exclude connected components touching training or validation and retain one ID per component. These checks cannot establish patient identity.
+The model processed four MRI modalities.
 
-| Group | N | WT Dice [95% CI] | WT error mL [95% CI] | TC Dice | ET Dice |
-| --- | --- | --- | --- | --- | --- |
-| Original test | 72 | 88.5 [86.7–90.1]% | 9.42 [7.33–11.80] | 77.8% | 72.4% |
-| A · near duplicates excluded | 44 | 87.0 [84.6–89.0]% | 9.13 [6.33–12.48] | 72.6% | 62.5% |
-| B · possible repeats also excluded | 36 | 87.0 [84.1–89.5]% | 9.55 [6.24–13.26] | 74.5% | 64.0% |
-| C · extra screen after freeze | 29 | 87.0 [83.4–90.0]% | 8.54 [5.40–12.25] | 75.6% | 64.2% |
-| Near-overlap group | 28 | 90.9 [88.8–92.8]% | 9.87 [6.55–14.14] | 86.0% | 87.9% |
+| Sequence | Role in the pipeline |
+|---|---|
+| FLAIR | Provides information about hyperintense tissue and the broader tumour-associated region |
+| T1 | Provides anatomical contrast |
+| T1gd | Provides contrast-enhanced information relevant to enhancing tumour |
+| T2 | Provides complementary information about tissue and fluid-related signal |
 
-The 28 scans linked by near-duplicate screening have higher mean WT Dice than the reduced cohorts. Differences in cohort composition can affect this comparison. The intervals do not capture all uncertainty from dependent scans. No subgroup constitutes external validation.
+### Segmentation targets
 
-## Paired radiomics
+Three overlapping regions were evaluated.
 
-PyRadiomics extracted 10 measurements for WT on FLAIR and ET on T1gd using scan-normalised intensities, bin width 0.25 and native grids. Complete pairs were compared with absolute-agreement ICC(A,1), mean difference, absolute error and limits of agreement. There are 36 missing values out of 2880. Some ET masks were absent or too small. Voxel-count volume remains available.
+| Region | Definition | Reference labels |
+|---|---|---|
+| WT · Whole Tumour | Entire annotated tumour-associated region | 1–3 |
+| TC · Tumour Core | Core component | 2–3 |
+| ET · Enhancing Tumour | Enhancing component | 3 |
 
-| Region | Feature | N | ICC [95% CI] | MAE | Bias |
-| --- | --- | --- | --- | --- | --- |
-| WT | VoxelVolume | 72 | 0.974 [0.957–0.986] | 9.416 | 3.910 |
-| WT | MeshVolume | 72 | 0.974 [0.956–0.986] | 9415.266 | 4066.325 |
-| WT | SurfaceArea | 72 | 0.852 [0.780–0.903] | 4001.403 | -3473.679 |
-| WT | Sphericity | 72 | 0.602 [0.494–0.694] | 0.104 | 0.097 |
-| WT | Mean | 72 | 0.912 [0.830–0.963] | 0.126 | -0.027 |
-| WT | Median | 72 | 0.870 [0.726–0.951] | 0.138 | -0.040 |
-| WT | Variance | 72 | 0.967 [0.928–0.985] | 0.147 | -0.020 |
-| WT | Entropy | 72 | 0.972 [0.952–0.986] | 0.081 | -0.016 |
-| WT | Contrast | 72 | 0.966 [0.946–0.983] | 0.553 | 0.290 |
-| WT | JointEntropy | 72 | 0.973 [0.945–0.992] | 0.133 | -0.003 |
-| ET | VoxelVolume | 72 | 0.952 [0.921–0.984] | 2.858 | -0.473 |
-| ET | MeshVolume | 68 | 0.949 [0.919–0.981] | 2989.104 | -466.842 |
-| ET | SurfaceArea | 68 | 0.911 [0.859–0.947] | 1959.288 | -1806.191 |
-| ET | Sphericity | 68 | 0.686 [0.542–0.776] | 0.091 | 0.087 |
-| ET | Mean | 68 | 0.935 [0.871–0.968] | 0.187 | 0.049 |
-| ET | Median | 68 | 0.936 [0.876–0.968] | 0.188 | 0.041 |
-| ET | Variance | 68 | 0.960 [0.917–0.981] | 0.185 | -0.003 |
-| ET | Entropy | 68 | 0.909 [0.836–0.972] | 0.141 | 0.048 |
-| ET | Contrast | 68 | 0.943 [0.876–0.978] | 2.483 | 1.943 |
-| ET | JointEntropy | 68 | 0.901 [0.823–0.963] | 0.293 | 0.121 |
+The regions were predicted through independent output channels.
 
-Voxel-volume ICC is 0.974 for WT and 0.952 for ET. Sphericity ICC is 0.602 and 0.686. Agreement depends on sample variability. High volume agreement does not guarantee equivalent boundaries or shape.
+---
 
-Voxel-volume WT bias is 3.91 mL, with limits of agreement -22.85 to 30.67 mL. ET bias is -0.47 mL, with limits -11.88 to 10.94 mL. MAE and bias use each feature's units. MeshVolume is in mm³, SurfaceArea in mm² and Sphericity is dimensionless.
+## 2. Methods
 
-## Anatomical registration
+### Model architecture and training
 
-Six slices were reviewed for each of the 73 SRI24/LPBA40 validation registrations. Rigid transforms reproduce the saved labels and preserve the order of 27 bilateral centroids. Technical review identified local discrepancies and differences in coverage. Three independent landmark pairs verified within 3 mm per case are unavailable. All 73 validation and 72 test maps remain candidates. No lobar estimates were approved. Test geometry checks were automated.
+A residual 3D U-Net was trained from scratch using PyTorch and MONAI.
 
-Median nonzero T1 support Dice against the resampled template is 0.939 in validation and 0.937 in test. Median proportions of atlas labels with zero T1 signal are 6.67% and 6.09%. Zero signal can include internal areas and coverage differences. These geometric checks do not validate local anatomical correspondence.
+Training was performed on a Kaggle Tesla T4 GPU for 100 epochs. The checkpoint from epoch 90 was selected using validation performance.
 
-## Limitations and conclusions
+The pipeline included
 
-Image overlap and missing verified patient identifiers limit independent generalisation estimates. Sensitivity analyses reduce detected matches and may miss other repeats. The findings support technical study of segmentation and measurement agreement. Verified subject grouping and an external cohort are needed for independent evaluation. Clinical effectiveness has not been established.
+1. Per-scan MRI intensity normalisation
+2. Three-dimensional patch-based training
+3. Validation-based checkpoint selection
+4. Checkpoint saving and training resume
+5. Local inference using the selected checkpoint
+6. Quantitative evaluation against reference masks
 
-## Group visualisation
+### Inference
 
-The rendered previews show mean MRI intensities and aggregated reference and prediction maps resampled to SRI24 space. Intensities are normalised per scan and averaged where T1 support covers at least half the group. Maps include voxels present in at least 10% of the group. Error layers compare thresholded group maps. This post-hoc visualisation uses candidate registrations without independent landmark approval. It cannot establish clinical localisation. Individual volumes remain private.
+Local inference used CPU FP32 computation with
 
-## Reproducibility and references
+- 128³-voxel patches
+- 50% sliding-window overlap
+- Gaussian blending
+- A probability threshold above 0.5
+- Independent WT, TC and ET output channels
 
-Checkpoint SHA-256 d671416d130e49ff399be2c2f86af58bd7233c1e44b61f8ef08d447ce14853dd. Individual tables, predictions, review panels and logs remain in the private local archive. Public results contain aggregates only.
+### Evaluation protocol
 
-- [Antonelli et al. · The Medical Segmentation Decathlon (2022)](https://doi.org/10.1038/s41467-022-30695-9)
+The evaluation protocol and selected checkpoint were frozen before the internal test inference.
 
-- [Maier-Hein et al. · Metrics Reloaded (2024)](https://doi.org/10.1038/s41592-023-02151-z)
+Whole Tumour Dice and absolute Whole Tumour volume error were the primary endpoints.
 
-- [van Griethuysen et al. · PyRadiomics (2017)](https://doi.org/10.1158/0008-5472.CAN-17-0339)
+Confidence intervals were estimated using 1,000 bootstrap resamples of scan identifiers.
 
-- [Koo and Li · Selecting and Reporting ICC (2016)](https://doi.org/10.1016/j.jcm.2016.02.012)
+The bootstrap intervals describe variability across the available scans. Dependence between similar scans may make these intervals narrower than the uncertainty associated with genuinely independent patients.
 
-- [Rohlfing et al. · SRI24 (2010)](https://doi.org/10.1002/hbm.20906)
+---
 
-- [Shattuck et al. · LPBA40 (2008)](https://doi.org/10.1016/j.neuroimage.2007.09.031)
+## 3. Segmentation Results
 
-- [Medical Segmentation Decathlon](https://medicaldecathlon.com/)
+### Main results
+
+| Region | Mean Dice [95% CI] | Mean absolute volume error [95% CI] | Mean HD95 | Precision | Recall |
+|---|---:|---:|---:|---:|---:|
+| WT | 88.5% [86.7–90.1] | 9.42 mL [7.33–11.80] | 11.00 mm | 87.1% | 91.3% |
+| TC | 77.8% [73.4–81.9] | 6.04 mL [4.54–7.95] | 11.05 mm | 79.1% | 81.1% |
+| ET | 72.4% [65.5–78.5] | 2.86 mL [1.79–4.18] | 7.41 mm | 74.7% | 77.8% |
+
+WT and TC boundary distances were available for all 72 scans. ET HD95 was available for 69 scans.
+
+Whole Tumour achieved the highest mean spatial overlap.
+
+The lower mean Dice for TC and ET indicates greater difficulty in reproducing the internal tumour components.
+
+### How to read the metrics
+
+| Metric | What it measures | Interpretation |
+|---|---|---|
+| Dice | Spatial overlap between prediction and reference | Higher is better |
+| Precision | Fraction of predicted positive voxels belonging to the reference | Higher indicates fewer false-positive voxels relative to the predicted region |
+| Recall | Fraction of reference-positive voxels recovered by the model | Higher indicates fewer missed reference voxels |
+| HD95 | A robust measure of distance between segmentation boundaries | Lower is better |
+| Absolute volume error | Absolute difference between predicted and reference volume | Lower is better |
+| Signed volume bias | Predicted volume minus reference volume | Positive indicates overestimation |
+| ICC | Agreement between paired quantitative measurements | Higher generally indicates stronger agreement |
+
+These metrics describe complementary properties of segmentation quality.
+
+### Dice similarity coefficient
+
+Dice was used as the primary overlap metric.
+
+For a predicted mask P and reference mask R,
+
+**Dice = 2 × |P ∩ R| / (|P| + |R|)**
+
+A value of 1 indicates perfect overlap. A value of 0 indicates no overlap when at least one mask contains positive voxels.
+
+The WT mean Dice of 0.885 indicates substantial average overlap between the predicted and reference masks in this internal dataset.
+
+Dice was calculated separately for each scan and then averaged.
+
+It was treated as missing when both masks were empty. When the reference was empty and the prediction contained positive voxels, Dice was 0.
+
+Dice is sensitive to region size. A small boundary displacement can produce a large change in overlap for a small structure. This is particularly relevant to ET.
+
+See [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z) and [Understanding metric-related pitfalls](https://doi.org/10.1038/s41592-023-02150-0).
+
+### Precision and recall
+
+Precision measures the proportion of predicted positive voxels that are present in the reference mask.
+
+**Precision = TP / (TP + FP)**
+
+Recall measures the proportion of reference-positive voxels recovered by the prediction.
+
+**Recall = TP / (TP + FN)**
+
+For WT, mean precision was 87.1% and mean recall was 91.3%.
+
+Both were calculated using the binary predictions produced at the fixed probability threshold above 0.5.
+
+Dice, precision and recall were calculated per scan and averaged separately. Their reported means therefore do not need to satisfy the harmonic-mean identity exactly.
+
+For example, the harmonic mean of the reported ET precision and recall is approximately 76.2%. The reported mean ET Dice is 72.4% because it is an average of scan-level Dice values, with some precision and recall values also unavailable.
+
+### Boundary distance
+
+HD95 measures the 95th percentile of distances between segmentation surfaces.
+
+The implementation calculates directed nearest-surface distances in both directions and reports the larger of the two 95th percentiles.
+
+Distances are expressed in millimetres.
+
+| Region | Median HD95 | Mean HD95 | Valid scans |
+|---|---:|---:|---:|
+| WT | 5.00 mm | 11.00 mm | 72 |
+| TC | 7.07 mm | 11.05 mm | 72 |
+| ET | 3.46 mm | 7.41 mm | 69 |
+
+The median is the primary descriptive summary for HD95 because the distributions are asymmetric.
+
+For WT, the median of 5.00 mm and mean of 11.00 mm indicate that scans with larger boundary distances increase the mean.
+
+HD95 is available only when both masks contain positive voxels. Its interpretation therefore depends on the number of valid scans.
+
+### Volume agreement
+
+The absolute volume error is the absolute difference between predicted and reference volumes.
+
+For WT,
+
+- Mean absolute error was 9.42 mL.
+- Median absolute error was 5.62 mL.
+- Mean signed bias was +3.91 mL.
+- Median signed bias was +1.78 mL.
+
+The positive mean bias indicates a tendency towards overestimation in this sample.
+
+Volume agreement alone cannot establish spatial agreement. Two masks can have similar volumes while occupying different locations.
+
+### Relative volume error
+
+Relative volume error was calculated as
+
+**100 × (predicted volume − reference volume) / reference volume**
+
+| Region | Mean relative error | Median relative error |
+|---|---:|---:|
+| WT | 7.62% | 1.90% |
+| TC | 33.92% | −0.96% |
+| ET | 43.36% | 0.26% |
+
+The median is the primary descriptive summary for this metric.
+
+Relative errors become unstable when the reference volume is very small. A modest absolute difference can produce a large percentage error.
+
+Mean relative errors are therefore supplementary and should be interpreted alongside absolute errors and reference volumes.
+
+---
+
+## 4. Small Regions and Hierarchical Consistency
+
+### Enhancing tumour by reference volume
+
+| ET reference volume | Scans | Mean Dice |
+|---|---:|---:|
+| Absent | 3 | 0.0% |
+| Present, below 1 mL | 9 | 29.4% |
+| At least 1 mL | 60 | 82.4% |
+
+All three scans with absent reference ET contained predicted ET. These cases received a Dice of zero.
+
+The nine scans with ET below 1 mL also showed low mean overlap.
+
+The overall ET Dice of 72.4% reflects both the performance on larger regions and the difficulties associated with absent or very small reference regions.
+
+The subgroup sizes are limited, particularly for absent and small ET.
+
+### Hierarchical consistency
+
+The reference regions have a nested definition.
+
+**ET ⊆ TC ⊆ WT**
+
+The model predicted the three channels independently.
+
+In the internal test set,
+
+- TC predictions contained voxels outside WT in 63 scans.
+- ET predictions contained voxels outside TC in 2 scans.
+
+No hierarchy correction was applied.
+
+These findings identify a concrete modelling limitation. Future work could evaluate hierarchical output constraints and measure their effect on overlap, volume and boundary accuracy.
+
+---
+
+## 5. Sensitivity Analysis
+
+Highly similar images were identified across the original data partitions.
+
+Candidate pairs were screened on a fixed grid and compared using all voxels of the four MRI sequences.
+
+A centred cosine similarity of at least 0.995 in three sequences was used to flag near-duplicates.
+
+The screening identified 24 training–test pairs and four validation–test pairs in this category.
+
+### Sensitivity cohorts
+
+| Cohort | Scans | WT Dice [95% CI] | WT absolute error [95% CI] | TC Dice | ET Dice |
+|---|---:|---:|---:|---:|---:|
+| Original internal test | 72 | 88.5% [86.7–90.1] | 9.42 mL [7.33–11.80] | 77.8% | 72.4% |
+| A · Near-duplicates excluded | 44 | 87.0% [84.6–89.0] | 9.13 mL [6.33–12.48] | 72.6% | 62.5% |
+| B · Additional possible repeats excluded | 36 | 87.0% [84.1–89.5] | 9.55 mL [6.24–13.26] | 74.5% | 64.0% |
+| C · Additional post-freeze screening | 29 | 87.0% [83.4–90.0] | 8.54 mL [5.40–12.25] | 75.6% | 64.2% |
+| Near-overlap group | 28 | 90.9% [88.8–92.8] | 9.87 mL [6.55–14.14] | 86.0% | 87.9% |
+
+Analyses A and B were fixed before test inference. Analysis C added a post-freeze FLAIR support screen.
+
+Group B also linked pairs with one sequence at or above 0.995 similarity, or two sequences at or above 0.90.
+
+The reduced cohorts excluded connected components touching training or validation and retained one identifier per component.
+
+### Interpretation
+
+WT mean Dice decreased from 88.5% to 87.0% after excluding detected near-duplicates.
+
+The 1.5 percentage-point reduction suggests relative stability of WT overlap across the examined cohorts.
+
+TC and ET showed larger changes. ET Dice decreased from 72.4% to 62.5% in cohort A.
+
+The near-overlap group achieved higher mean Dice values than the reduced cohorts. Differences in cohort composition may contribute to this pattern.
+
+The screening reduces the influence of detected image matches. It cannot establish patient identity or exclude every possible repeat.
+
+The sensitivity analysis therefore supports the technical WT finding within this study while leaving independent patient-level generalisation unresolved.
+
+---
+
+## 6. Radiomic Analysis
+
+Radiomic analysis examined whether predicted masks preserved quantitative properties measured from the reference masks.
+
+PyRadiomics extracted ten features for WT on FLAIR and ET on T1gd.
+
+Images were normalised per scan, with a bin width of 0.25.
+
+The analysis compared complete pairs using
+
+- Absolute-agreement ICC(A,1)
+- Mean absolute error
+- Mean signed difference
+- Limits of agreement
+
+There were 36 missing values among 2,880 paired feature values. Some ET masks were absent or too small for particular measurements.
+
+### Selected results
+
+| Region | Feature | N | ICC [95% CI] |
+|---|---|---:|---:|
+| WT | Voxel volume | 72 | 0.974 [0.957–0.986] |
+| WT | Surface area | 72 | 0.852 [0.780–0.903] |
+| WT | Sphericity | 72 | 0.602 [0.494–0.694] |
+| WT | Entropy | 72 | 0.972 [0.952–0.986] |
+| ET | Voxel volume | 72 | 0.952 [0.921–0.984] |
+| ET | Surface area | 68 | 0.911 [0.859–0.947] |
+| ET | Sphericity | 68 | 0.686 [0.542–0.776] |
+| ET | Entropy | 68 | 0.909 [0.836–0.972] |
+
+### Interpreting ICC
+
+The Intraclass Correlation Coefficient assesses agreement between paired measurements.
+
+A commonly used interpretive framework from Koo and Li is
+
+| ICC | Indicative interpretation |
+|---|---|
+| Below 0.50 | Poor |
+| 0.50–0.75 | Moderate |
+| 0.75–0.90 | Good |
+| Above 0.90 | Excellent |
+
+These categories are approximate. Interpretation should consider the confidence interval, ICC formulation and intended use.
+
+The WT voxel-volume ICC of 0.974 indicates excellent agreement under this framework.
+
+WT sphericity had an ICC of 0.602, indicating moderate agreement based on the point estimate. Its confidence interval extends below 0.50.
+
+The results suggest that volume was reproduced more consistently than sphericity.
+
+High ICC can coexist with meaningful individual differences, particularly when the sample contains substantial variation in the underlying measurements.
+
+See [Koo and Li, 2016](https://doi.org/10.1016/j.jcm.2016.02.012).
+
+### Limits of agreement
+
+| Region | Mean volume bias | Limits of agreement |
+|---|---:|---:|
+| WT | +3.91 mL | −22.85 to +30.67 mL |
+| ET | −0.47 mL | −11.88 to +10.94 mL |
+
+For WT, the limits describe the approximate range of individual predicted-minus-reference volume differences under the agreement model.
+
+The positive upper limit indicates that some predictions may substantially overestimate reference volume. The negative lower limit indicates possible underestimation.
+
+These limits are not confidence intervals for the mean bias. Their interpretation depends on the distribution of paired differences.
+
+Volume agreement should therefore be considered together with the absolute errors, overlap metrics and boundary distances.
+
+---
+
+## 7. Neuroanatomical Mapping
+
+The project explored anatomical registration using SRI24 and the LPBA40 parcellation.
+
+Rigid transformations were used to map images and segmentations into a common anatomical space.
+
+### Registration checks
+
+Six slices were reviewed for each of the 73 validation registrations.
+
+Technical checks assessed the saved labels, rigid transformations and the ordering of 27 bilateral centroids.
+
+The review identified local discrepancies and differences in anatomical coverage.
+
+| Geometric measure | Validation | Internal test |
+|---|---:|---:|
+| Median T1 support Dice against resampled template | 0.939 | 0.937 |
+| Median proportion of atlas labels with zero T1 signal | 6.67% | 6.09% |
+
+Zero T1 signal may reflect internal regions or differences in image coverage.
+
+These geometric measures describe broad image support and coverage. They do not establish the accuracy of local anatomical correspondence.
+
+Three independently verified landmark pairs within 3 mm per case were unavailable.
+
+All 73 validation and 72 test registrations therefore remain candidates for exploratory visualisation. No lobar estimates were approved.
+
+Mass effect and individual anatomical variation may further limit rigid atlas alignment.
+
+---
+
+## 8. Interactive 3D Visualisation
+
+NeuroVision includes a local viewer and a public browser-based explorer.
+
+The visualisation supports
+
+- Axial, coronal and sagittal MRI planes
+- FLAIR, T1, T1gd and T2 sequences
+- WT, TC and ET masks
+- Reference and prediction comparisons
+- True-positive, false-positive and false-negative layers
+- Rotatable 3D surfaces
+- Spatial coordinates
+
+### Public explorer
+
+[Launch NeuroVision 3D MRI Viewer](https://neurovision-mri.pages.dev/)
+
+The public explorer displays study-derived group maps in approximate SRI24 space.
+
+MRI intensities were normalised per scan and averaged where T1 support covered at least half the group.
+
+Reference and prediction maps were thresholded at 10% of the respective group.
+
+Error layers compare the thresholded group maps. They do not represent the average of individual scan-level errors.
+
+The visualisations are post-hoc and use candidate registrations without independent landmark approval.
+
+Individual scans, predictions and model weights remain outside the public repository.
+
+---
+
+## 9. Discussion
+
+The residual 3D U-Net achieved the highest mean overlap for Whole Tumour, with a Dice of 88.5% on the internal test set.
+
+WT overlap remained at 87.0% across the reduced sensitivity cohorts. This provides evidence of relative stability under the specific image-similarity exclusions examined.
+
+Performance was lower for TC and ET. Small enhancing regions were particularly challenging, and the model sometimes predicted ET when the reference was empty.
+
+Boundary distances and volume errors added information beyond overlap. The WT median HD95 of 5.00 mm and mean of 11.00 mm show that some scans had larger boundary discrepancies.
+
+Radiomic measurements also varied in agreement. Voxel volume showed strong agreement, while sphericity was less consistent.
+
+The anatomical mapping enabled exploratory visualisation in a common space. Independent landmark review remains necessary before using the maps to support precise anatomical localisation.
+
+### Reference annotation uncertainty
+
+MSD reports that annotations were limited to a single human rater, with variation in annotation procedures across the dataset.
+
+A reference mask is therefore an observed annotation with its own uncertainty.
+
+Differences between prediction and reference may reflect model error, annotation variability or both. This study did not include repeated independent annotations to estimate inter-rater agreement.
+
+See [The Medical Segmentation Decathlon](https://doi.org/10.1038/s41467-022-30695-9).
+
+### Generalisation and clinical scope
+
+The internal split contained highly similar images across partitions.
+
+Although sensitivity analyses excluded detected matches, verified patient identifiers were unavailable.
+
+An independent evaluation would require
+
+1. Verified patient-level grouping
+2. An external cohort
+3. Independent anatomical landmark review
+4. Assessment of annotation variability
+5. Evaluation under the intended clinical conditions
+
+The present findings support further technical investigation of segmentation and quantitative measurement. Clinical effectiveness has not been established.
+
+---
+
+## 10. Conclusions
+
+NeuroVision demonstrated a complete technical workflow for multimodal 3D brain MRI segmentation, quantitative evaluation, radiomic analysis and interactive visualisation.
+
+The principal findings were
+
+- **88.5% mean WT Dice** across 72 internal test scans
+- **87.0% mean WT Dice** after excluding detected near-duplicates
+- **9.42 mL mean absolute WT volume error**
+- **0.974 WT voxel-volume ICC**
+- Greater difficulty with small enhancing regions and shape measurements
+- A need for verified patient-level evaluation and independent anatomical review
+
+The model is technically promising on the examined internal split. The results remain exploratory at scan level and do not establish independent clinical generalisation.
+
+---
+
+## 11. Reproducibility
+
+The project uses the `final01` training run.
+
+The selected checkpoint has the following SHA-256 digest
+
+`d671416d130e49ff399be2c2f86af58bd7233c1e44b61f8ef08d447ce14853dd`
+
+The repository contains
+
+- Training and inference code
+- Kaggle notebooks
+- Evaluation and sensitivity analysis
+- Radiomic analysis
+- Anatomical mapping tools
+- Local 3D viewer
+- Public group visualisation
+- Scientific documentation
+
+Individual scan tables, predictions, review panels, checkpoints and execution logs remain private.
+
+See [Reproduction Guide](../docs/REPRODUCTION.md) for the local workflow.
+
+---
+
+## References
+
+1. Antonelli et al. (2022). [The Medical Segmentation Decathlon](https://doi.org/10.1038/s41467-022-30695-9).
+
+2. Maier-Hein et al. (2024). [Metrics Reloaded: Recommendations for Image Analysis Validation](https://doi.org/10.1038/s41592-023-02151-z).
+
+3. Maier-Hein et al. (2024). [Understanding Metric-Related Pitfalls in Image Analysis Validation](https://doi.org/10.1038/s41592-023-02150-0).
+
+4. van Griethuysen et al. (2017). [Computational Radiomics System to Decode the Radiographic Phenotype](https://doi.org/10.1158/0008-5472.CAN-17-0339).
+
+5. Koo and Li (2016). [A Guideline of Selecting and Reporting Intraclass Correlation Coefficients](https://doi.org/10.1016/j.jcm.2016.02.012).
+
+6. Rohlfing et al. (2010). [SRI24 Multichannel Atlas](https://doi.org/10.1002/hbm.20906).
+
+7. Shattuck et al. (2008). [Construction of a 3D Probabilistic Atlas of Human Cortical Structures](https://doi.org/10.1016/j.neuroimage.2007.09.031).
+
+8. [Medical Segmentation Decathlon](https://medicaldecathlon.com/).
