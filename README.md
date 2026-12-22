@@ -91,17 +91,6 @@ Atlas overlays are shown only as approximate candidates in the public
 explorer. No registration has independent landmark approval, so the
 overlays cannot establish clinical localisation.
 
-### Visual previews
-
-| Multiplanar view | Surface comparison |
-|---|---|
-| ![Mean FLAIR and group contours](docs/viewer-multiplanar.png) | ![Group surfaces and errors](docs/viewer-surfaces.png) |
-
-The previews show post-hoc group averages and masks in approximate SRI24
-space. Group masks use a 10% inclusion threshold.
-
-These visualisations support exploratory review. Individual anatomical
-correspondence remains unverified.
 
 ## Radiomics and neuroanatomical mapping
 
