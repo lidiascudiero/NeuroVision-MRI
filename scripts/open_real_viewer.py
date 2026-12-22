@@ -25,6 +25,19 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "frontend/dist"
 
 
+class LocalViewerFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        # Windows can identify .js files as text/plain. Browsers require a
+        # JavaScript MIME type for ES modules regardless of the system registry.
+        if Path(path).suffix.lower() in {".js", ".mjs"}:
+            response.headers["Content-Type"] = "text/javascript; charset=utf-8"
+        elif Path(path).suffix.lower() == ".css":
+            response.headers["Content-Type"] = "text/css; charset=utf-8"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+
 def saved_index(folder, run, split):
     path = folder / "index.json"
     if not path.is_file():
@@ -156,7 +169,7 @@ def create_app(run, split, initial=None):
         return FileResponse(path, media_type="application/octet-stream",
                             headers={"Cache-Control": "no-store"})
 
-    app.mount("/", StaticFiles(directory=BUILD, html=True))
+    app.mount("/", LocalViewerFiles(directory=BUILD, html=True))
     return app
 
 

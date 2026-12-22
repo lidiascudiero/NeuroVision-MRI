@@ -1,8 +1,24 @@
+import asyncio
+
 import nibabel as nib
 import numpy as np
+import pytest
 
 from neurovision.provenance import table, write
 from scripts import open_real_viewer as viewer
+
+
+@pytest.mark.parametrize("name,content_type", [
+    ("viewer.js", "text/javascript; charset=utf-8"),
+    ("viewer.mjs", "text/javascript; charset=utf-8"),
+    ("viewer.css", "text/css; charset=utf-8"),
+])
+def test_local_viewer_asset_content_type(tmp_path, name, content_type):
+    (tmp_path / name).write_text("fixture", encoding="utf-8")
+    files = viewer.LocalViewerFiles(directory=tmp_path)
+    response = asyncio.run(files.get_response(name, {"type": "http", "method": "GET", "headers": []}))
+    assert response.headers["content-type"] == content_type
+    assert response.headers["cache-control"] == "no-store"
 
 
 def test_catalog_uses_saved_metrics_without_exporting(tmp_path, monkeypatch):

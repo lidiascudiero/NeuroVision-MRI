@@ -1,3 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NeuroVision · MRI review</title></head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NeuroVision · MRI review</title>
+  <script>
+    window.addEventListener("error", function (event) {
+      var target = event.target
+      if (target && target.tagName === "SCRIPT" && target.type === "module") {
+        document.getElementById("root").textContent = "NeuroVision startup module could not be loaded: " + target.src
+      }
+    }, true)
+  </script>
+  </head>
+<body>
+  <div id="root"><p>Loading NeuroVision MRI…</p></div>
+  <script type="module" src="/src/bootstrap.ts"></script>
+</body></html>
