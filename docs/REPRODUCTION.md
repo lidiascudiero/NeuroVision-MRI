@@ -78,17 +78,29 @@ registrations remain unapproved until independently reviewed.
 
 ## Local 3D viewer
 
-Double-click `OPEN_LOCAL_VIEWER.cmd` after restoring the run and dataset.
-The terminal shows the local address. Keep it open while using the viewer.
-Selecting a case prepares its local MRI and surface files on first use.
+After restoring the dataset and evaluation results, double-click `APRI_VIEWER_REALE.cmd`.
+
+Alternatively, run from the repository root in PowerShell.
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.open_real_viewer --split val
+.\.venv\Scripts\python.exe -m scripts.open_real_viewer --split test
 ```
 
-The viewer requires a WebGL 2 browser. If the interface is missing, rebuild it
-with `npm --prefix frontend ci` and `npm --prefix frontend run build`.
-Generated viewer assets stay in the private run directory.
+Keep the terminal open. Open the address printed next to `Viewer:`.
+
+Use `--split val` for validation cases.
+
+### Rebuild the viewer
+
+If the interface does not appear, stop the server with Ctrl+C and run.
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run build
+.\.venv\Scripts\python.exe -m scripts.open_real_viewer --split test
+```
+
+The viewer requires WebGL 2. Individual cases require the local dataset and saved evaluation outputs.
 
 ## Checks
 
