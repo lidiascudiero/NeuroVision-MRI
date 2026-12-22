@@ -129,14 +129,14 @@ for anatomical review. No lobar estimates were independently approved.
 
 ## Tech stack
 
-- **Deep learning** — PyTorch, MONAI, residual 3D U-Net
-- **Medical imaging** — NiBabel, SimpleITK, SRI24, LPBA40
-- **Radiomics** — PyRadiomics
-- **Scientific computing** — NumPy, SciPy, pandas, Matplotlib
-- **Frontend** — React, TypeScript, Vite, NiiVue, Three.js
-- **Deployment** — Cloudflare Pages, GitHub Actions
-- **Training** — Kaggle GPU, Jupyter Notebooks
-- **Testing** — pytest, Ruff
+- **Deep learning**  PyTorch, MONAI, residual 3D U-Net
+- **Medical imaging** —NiBabel, SimpleITK, SRI24, LPBA40
+- **Radiomics**  PyRadiomics
+- **Scientific computing**  NumPy, SciPy, pandas, Matplotlib
+- **Frontend**  React, TypeScript, Vite, NiiVue, Three.js
+- **Deployment** Cloudflare Pages, GitHub Actions
+- **Training**  Kaggle GPU, Jupyter Notebooks
+- **Testing** pytest, Ruff
 
 ## Repository
 
